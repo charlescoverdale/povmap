@@ -82,3 +82,19 @@ test_that("the simulation is the default only where the EA term can be built", {
   ## no bootstrap: no message
   expect_no_message(suppressWarnings(run(bootstrap = FALSE)))
 })
+
+test_that("diagnostic detail and the unconditional variant (options, 18 Dec)", {
+  skip_if_not_installed("xgboost")
+  d <- make_pool_data()
+  e <- sim_fit(d, bootstrap_method = "simulation", ea_noise_var = "vy")
+  op <- options(povmap.xgb_sim_detail = TRUE); on.exit(options(op))
+  e1 <- sim_fit(d, bootstrap_method = "simulation", ea_noise_var = "vy")
+  expect_identical(e1$CI, e$CI)
+  det <- e1$sim_diag$detail
+  expect_equal(nrow(det$rows), nrow(e1$yhat)); expect_true(all(det$rows$cell %in% det$cells$cell))
+  expect_length(e1$sim_diag$mu, 30L)
+  options(povmap.xgb_sim_condition = FALSE)
+  u <- sim_fit(d, bootstrap_method = "simulation", ea_noise_var = "vy", keep_replicates = TRUE)
+  expect_equal(u$ind$Mean, e$ind$Mean)
+  expect_false(isTRUE(all.equal(u$CI, e$CI)))
+})

@@ -1,3 +1,8 @@
+# povmap 1.0.8.9025 (development): diagnostics for xgb() simulation intervals
+
+* Two options for checking `bootstrap_method = "simulation"`, with no change to results when unset. `options(povmap.xgb_sim_detail = TRUE)` adds `sim_diag$detail`, which holds each census cell's base prediction and each sample row's out-of-fold prediction and noise variance, so that a study with census truth can split the errors. `sim_diag$mu` now reports the drawn intercept. `options(povmap.xgb_sim_condition = FALSE)` draws sampled domains like unsampled ones, from the point fit with area and EA effects that are not conditioned on the domain's residuals.
+* Why. The REStat three-country check (18 Dec, 15 samples per setting) found that domains with 2 or more sampled EAs under-cover at 79 to 87 percent, with variance over MSE of 0.59 to 0.75. On RESTAT-like synthetic data the shortfall is milder (90 to 94 percent), and dropping the conditioning raises it to 93 to 96 percent.
+
 # povmap 1.0.8.9024 (development): simulation intervals are xgb()'s default where the EA term can be built
 
 * **Default change.** `bootstrap_method` now defaults to `"simulation"` when the EA term can be built. That means `bootstrap = TRUE`, `ea_noise_var` is given, `sub_domains` is the EA (one sample row each), and the call fits the simulation's limits (transformation `"no"` or `"arcsin"`, `gbm_engine = "xgboost"`, no early stopping, benchmarking, `configs` or explicit residual pools). Otherwise an unset `bootstrap_method` falls back to the out-of-fold residual bootstrap (`"povmap"`) with a message that says why, so existing calls give the results they gave before. Checked identical to dev e7a83fd on 11 calls with `n_bag = 1`.

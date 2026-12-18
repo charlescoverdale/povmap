@@ -1753,9 +1753,10 @@ xgb <- function(fixed,
       framework = fwk,
       bootstrap_method = "simulation",
       sim_diag = list(shift = data.frame(Domain = domains_pred$domains, Shift = rowMeans(sim$theta) - pt),
-                      sigma_u2 = sim$sigma_u2, sigma_e2 = sim$sigma_e2, sigma_a2 = sim$sigma_a2,
+                      sigma_u2 = sim$sigma_u2, sigma_e2 = sim$sigma_e2, sigma_a2 = sim$sigma_a2, mu = sim$mu,
                       ea_term = !is.null(s2), folds = S$K)
     )
+    if (isTRUE(getOption("povmap.xgb_sim_detail", FALSE))) result$sim_diag$detail <- .xgb_sim_detail(S)
     if (keep_replicates) result$replicates <- list(domains = as.character(domains_pred$domains), B = B,
                                                    transformation = transformation, estimate = sim$theta)
   } else if (bootstrap==T && bootstrap_method == "mdn") {
